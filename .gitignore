@@ -1,0 +1,9 @@
+# OWNER: Nouran
+target/
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+OS2 Projects.txt
