@@ -1,31 +1,87 @@
 package edu.os2.plagiarismchecker.preparation;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.stream.Stream;
 
 import edu.os2.plagiarismchecker.exception.PlagiarismCheckerException;
+import edu.os2.plagiarismchecker.exception.SubmissionReadException;
 import edu.os2.plagiarismchecker.model.Submission;
 
-/**
- * Phase 1, step 1 — runs on the main thread. Discovers submissions in the input directory:
- * every subdirectory is one team, and all its {@code .java} files are combined into one submission.
- *
- * <p>OWNER: Ameer.</p>
- */
+/** Discovers team submissions and combines their .java files. OWNER: Ameer. */
 public final class SubmissionLoader {
 
     /**
-     * Load all team submissions under {@code rootDirectory}.
+     * Load one submission per subdirectory, concatenating its .java files in sorted order.
      *
-     * <p>TODO(Ameer): validate the directory, list its subdirectories (teams), recursively collect
-     * their .java files, concatenate their contents, and build a {@link Submission} per team.
-     * Throw {@code SubmissionReadException} on unreadable paths.</p>
-     *
-     * @param rootDirectory directory whose subdirectories are team submissions
-     * @return one submission per team subdirectory
-     * @throws PlagiarismCheckerException if the directory is invalid or files cannot be read
+     * @throws PlagiarismCheckerException if the directory or a file is invalid/unreadable
      */
     public List<Submission> load(Path rootDirectory) throws PlagiarismCheckerException {
-        throw new UnsupportedOperationException("TODO(Ameer): implement SubmissionLoader.load()");
+        if (rootDirectory == null || !Files.exists(rootDirectory)
+                || !Files.isDirectory(rootDirectory) || !Files.isReadable(rootDirectory)) {
+            throw new SubmissionReadException(
+                    "Submission root directory does not exist or is not readable: " + rootDirectory);
+        }
+
+        List<Path> teamDirectories;
+        try (Stream<Path> children = Files.list(rootDirectory)) {
+            teamDirectories = children
+                    .filter(Files::isDirectory)
+                    .sorted(Comparator.comparing(path -> path.getFileName().toString()))
+                    .toList();
+        } catch (IOException e) {
+            throw new SubmissionReadException(
+                    "Cannot list team submissions in directory: " + rootDirectory, e);
+        }
+
+        List<Submission> submissions = new ArrayList<>();
+        for (Path teamDirectory : teamDirectories) {
+            List<Path> javaFiles = collectJavaFiles(teamDirectory);
+            StringBuilder rawSource = new StringBuilder();
+            for (Path javaFile : javaFiles) {
+                try {
+                    rawSource.append(Files.readString(javaFile, StandardCharsets.UTF_8)).append('\n');
+                } catch (IOException e) {
+                    throw new SubmissionReadException("Cannot read Java file: " + javaFile, e);
+                }
+            }
+            submissions.add(new Submission(
+                    teamDirectory.getFileName().toString(),
+                    teamDirectory,
+                    javaFiles,
+                    rawSource.toString()));
+        }
+        return List.copyOf(submissions);
+    }
+
+    /** Collect the sorted .java files of one team. */
+    private List<Path> collectJavaFiles(Path teamDirectory) throws SubmissionReadException {
+        if (!Files.isReadable(teamDirectory)) {
+            throw new SubmissionReadException("Team directory is not readable: " + teamDirectory);
+        }
+        List<Path> javaFiles;
+        try (Stream<Path> paths = Files.walk(teamDirectory)) {
+            javaFiles = paths
+                    .filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString()
+                            .toLowerCase(Locale.ROOT).endsWith(".java"))
+                    .sorted(Comparator.comparing(Path::toString))
+                    .toList();
+        } catch (IOException e) {
+            throw new SubmissionReadException(
+                    "Cannot scan Java files under team directory: " + teamDirectory, e);
+        }
+        for (Path javaFile : javaFiles) {
+            if (!Files.isReadable(javaFile)) {
+                throw new SubmissionReadException("Java file is not readable: " + javaFile);
+            }
+        }
+        return javaFiles;
     }
 }
