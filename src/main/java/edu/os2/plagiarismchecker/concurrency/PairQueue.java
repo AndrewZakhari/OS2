@@ -1,6 +1,7 @@
 package edu.os2.plagiarismchecker.concurrency;
 
 import java.util.Collection;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -9,33 +10,46 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import edu.os2.plagiarismchecker.model.SubmissionPair;
 
 /**
- * Thread-safe shared work queue for Phase 2. Producers add all pairs once, then close it;
- * multiple consumer workers poll until it is closed and drained.
+ * Thread-safe shared work queue for Phase 2.
  *
- * <p>OWNER: Andrew — shared state must be protected; no pair may be lost or processed twice.</p>
+ * <p>Contract: the producer fills the queue with {@link #addAll(Collection)} and then calls
+ * {@link #closeForSubmissions()} <em>before</em> consumer workers are started. {@link #pollNext()}
+ * is lock-free: {@link ConcurrentLinkedQueue#poll()} atomically removes one pair, so no pair can be
+ * delivered to two workers. Closing only forbids further additions; draining an empty queue simply
+ * returns {@link Optional#empty()}, which is how a worker knows to stop.</p>
+ *
+ * <p>OWNER: Andrew.</p>
  */
 public final class PairQueue {
 
     private final Queue<SubmissionPair> queue = new ConcurrentLinkedQueue<>();
     private final AtomicBoolean acceptingSubmissions = new AtomicBoolean(true);
 
-    /** Add all pairs before starting workers. TODO(Andrew): implement (guard with the flag). */
+    /**
+     * Add all pairs before starting workers.
+     *
+     * @throws IllegalStateException if the queue has already been closed
+     */
     public void addAll(Collection<SubmissionPair> pairs) {
-        throw new UnsupportedOperationException("TODO(Andrew): implement PairQueue.addAll()");
+        Objects.requireNonNull(pairs, "pairs");
+        if (!acceptingSubmissions.get()) {
+            throw new IllegalStateException("PairQueue is closed; no more pairs may be added");
+        }
+        queue.addAll(pairs);
     }
 
-    /** Take the next pair, or empty when closed and drained. TODO(Andrew): implement. */
+    /** Take the next pair, or empty when the queue has been drained. */
     public Optional<SubmissionPair> pollNext() {
-        throw new UnsupportedOperationException("TODO(Andrew): implement PairQueue.pollNext()");
+        return Optional.ofNullable(queue.poll());
     }
 
-    /** Forbid further additions. TODO(Andrew): implement. */
+    /** Forbid further additions. Idempotent. */
     public void closeForSubmissions() {
-        throw new UnsupportedOperationException("TODO(Andrew): implement PairQueue.closeForSubmissions()");
+        acceptingSubmissions.set(false);
     }
 
-    /** Number of pairs not yet taken. TODO(Andrew): implement. */
+    /** Number of pairs not yet taken ( ConcurrentLinkedQueue.size() is O(n) ). */
     public int remaining() {
-        throw new UnsupportedOperationException("TODO(Andrew): implement PairQueue.remaining()");
+        return queue.size();
     }
 }
