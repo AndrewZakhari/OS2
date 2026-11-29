@@ -22,8 +22,34 @@ submissions, including modified copies).
 
 ## What we actually did
 
-TODO(Andrew): describe the final implementation, the concurrency design (phase barrier, shared
-pair queue, protected matrix/suspicious list), and any deviations from the spec, once integrated.
+**Andrew (implemented):** the foundation and the two-phase concurrency engine.
+
+- `AppConfig` reads `application.properties` from the classpath, validates the threshold
+  (`[0,100]`), thread count (`[0,#cores]`, where 0 resolves to `availableProcessors()`), the
+  directory and the optional step delay. `JavaKeywords` provides the keyword set used by Phase 1.
+- `Main` validates the config and shows the Swing window on the EDT.
+- `PairGenerator` emits every unordered pair once — N×(N−1)/2 pairs.
+- `PairQueue` is a lock-free `ConcurrentLinkedQueue` guarded by an `AtomicBoolean` that forbids
+  additions after the producer closes it; workers drain it with `poll()`, so no pair can be
+  delivered twice.
+- `SimilarityMatrix` uses a `ReentrantReadWriteLock` and returns deep-copy snapshots;
+  `SuspiciousPairRegistry` uses `CopyOnWriteArrayList` and sorts snapshots descending;
+  `WorkerStatusTracker` uses `ConcurrentHashMap` for live per-thread activity.
+- `PlagiarismCheckService` creates a fixed pool, submits Phase 1 preparation tasks and waits on a
+  `CountDownLatch` **before** starting Phase 2 workers — the hard phase barrier from the PDF.
+  It then fills and closes the pair queue, starts one `ComparisonWorker` per thread, waits for a
+  second latch, builds `CheckReport`, and always shuts the pool down in `finally`.
+- `ComparisonWorker` writes both symmetric matrix cells, records suspicious pairs, updates status
+  and forwards every `ProgressListener` event; it counts its latch down in `finally` even on error.
+- Tests cover config validation, pair generation, queue draining under 4 consumers, concurrent
+  matrix writes, suspicious sorting, worker status, worker error handling, and an end-to-end
+  service test that asserts the phase barrier (no pair compared before `onPreparationFinished`).
+
+**Still to be integrated:** Ameer's preparation pipeline, Sama's similarity algorithm, and the GUI
+components owned by Nada and Nouran are intentionally left as `TODO` stubs for their owners.
+No deviations from the PDF specification.
+
+Setup and run instructions are in `TUTORIAL.md`; the team Git workflow is in `GIT.md`.
 
 ## Team members and roles
 
@@ -47,6 +73,7 @@ Public types and methods are documented with Javadoc. See `AGENTS.md` for the ar
 
 - Similarity = `|3grams(A) ∩ 3grams(B)| / |3grams(A) ∪ 3grams(B)| × 100%`.
 - A pair is **suspicious** when similarity `>=` threshold (default 70%).
-- The matrix cell for a pair is colored as soon as that pair is compared; suspicious pairs also
-  appear in the sorted table. TODO(Andrew): document exact colors after Nada and Nouran finish the
-  shared GUI.
+- The matrix cell for a pair is colored as soon as that pair is compared (Andrew emits the value
+  through `ProgressListener.onPairCompared`); suspicious pairs also appear in the sorted table.
+  Andrew writes both `(i,j)` and `(j,i)` so the grid stays symmetric. Exact colors will be chosen
+  by Nada (matrix/progress panels) and Nouran (table panels) when their GUI work is integrated.

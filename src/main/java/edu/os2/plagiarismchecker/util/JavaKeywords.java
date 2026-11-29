@@ -28,7 +28,6 @@ public final class JavaKeywords {
 
     /** Convenience helper; equivalent to {@code KEYWORDS.contains(token)}. */
     public static boolean isKeyword(String token) {
-        // OWNER: Andrew — TODO(Andrew): implement (one-liner delegating to KEYWORDS).
-        throw new UnsupportedOperationException("TODO(Andrew): implement JavaKeywords.isKeyword()");
+        return token != null && KEYWORDS.contains(token);
     }
 }
