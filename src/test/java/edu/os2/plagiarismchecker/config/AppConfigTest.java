@@ -1,21 +1,106 @@
 package edu.os2.plagiarismchecker.config;
 
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** OWNER: Andrew — remove @Disabled when AppConfig.load() is implemented. */
-@Disabled("TODO(Andrew): implement tests after AppConfig.load()")
+import java.nio.file.Path;
+import java.util.Properties;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import edu.os2.plagiarismchecker.exception.InvalidConfigurationException;
+
+/** OWNER: Andrew. */
 class AppConfigTest {
 
-    @Test
-    void loadsValidConfiguration() {
-        // TODO(Andrew): assert directory/threshold/threadCount from a temp properties file.
-        throw new UnsupportedOperationException("TODO(Andrew): implement test");
+    @TempDir
+    Path tempDir;
+
+    private Properties validProperties() {
+        Properties properties = new Properties();
+        properties.setProperty("submissions.directory", tempDir.toString());
+        properties.setProperty("similarity.threshold", "70");
+        properties.setProperty("threads.count", "2");
+        properties.setProperty("gui.step-delay-millis", "5");
+        return properties;
     }
 
     @Test
-    void rejectsOutOfRangeThresholdAndThreadCount() {
-        // TODO(Andrew): assert InvalidConfigurationException for -1, 101 and negative counts.
-        throw new UnsupportedOperationException("TODO(Andrew): implement test");
+    void loadsValidConfiguration() throws InvalidConfigurationException {
+        AppConfig config = AppConfig.parse(validProperties());
+        assertEquals(tempDir, config.submissionDirectory());
+        assertEquals(70.0, config.similarityThreshold());
+        assertEquals(2, config.threadCount());
+        assertEquals(5L, config.stepDelayMillis());
+    }
+
+    @Test
+    void zeroThreadsResolvesToAvailableProcessors() throws InvalidConfigurationException {
+        Properties properties = validProperties();
+        properties.setProperty("threads.count", "0");
+        assertEquals(AppConfig.defaultThreadCount(), AppConfig.parse(properties).threadCount());
+    }
+
+    @Test
+    void missingKeysUseDocumentedDefaults() throws InvalidConfigurationException {
+        Properties properties = new Properties();
+        properties.setProperty("submissions.directory", tempDir.toString());
+        AppConfig config = AppConfig.parse(properties);
+        assertEquals(70.0, config.similarityThreshold());
+        assertEquals(AppConfig.defaultThreadCount(), config.threadCount());
+        assertEquals(0L, config.stepDelayMillis());
+    }
+
+    @Test
+    void rejectsOutOfRangeValues() {
+        Properties properties = validProperties();
+        properties.setProperty("similarity.threshold", "-1");
+        assertThrows(InvalidConfigurationException.class, () -> AppConfig.parse(properties));
+
+        properties.setProperty("similarity.threshold", "101");
+        assertThrows(InvalidConfigurationException.class, () -> AppConfig.parse(properties));
+
+        properties.setProperty("similarity.threshold", "70");
+        properties.setProperty("threads.count", String.valueOf(AppConfig.defaultThreadCount() + 1));
+        assertThrows(InvalidConfigurationException.class, () -> AppConfig.parse(properties));
+    }
+
+    @Test
+    void rejectsBadDirectoryAndNonNumericValues() {
+        Properties properties = validProperties();
+        properties.setProperty("submissions.directory", tempDir.resolve("missing").toString());
+        assertThrows(InvalidConfigurationException.class, () -> AppConfig.parse(properties));
+
+        properties.setProperty("submissions.directory", tempDir.toString());
+        properties.setProperty("similarity.threshold", "many");
+        assertThrows(InvalidConfigurationException.class, () -> AppConfig.parse(properties));
+
+        properties.setProperty("similarity.threshold", "70");
+        properties.setProperty("gui.step-delay-millis", "-5");
+        assertThrows(InvalidConfigurationException.class, () -> AppConfig.parse(properties));
+    }
+
+    @Test
+    void rejectsMalformedNumbersAndMissingDirectoryKey() {
+        Properties properties = validProperties();
+        properties.setProperty("threads.count", "many");
+        assertThrows(InvalidConfigurationException.class, () -> AppConfig.parse(properties));
+
+        properties.setProperty("threads.count", "2");
+        properties.setProperty("gui.step-delay-millis", "later");
+        assertThrows(InvalidConfigurationException.class, () -> AppConfig.parse(properties));
+
+        properties.setProperty("gui.step-delay-millis", "0");
+        properties.remove("submissions.directory");
+        assertThrows(InvalidConfigurationException.class, () -> AppConfig.parse(properties));
+    }
+
+    @Test
+    void loadFindsBundledResource() throws InvalidConfigurationException {
+        AppConfig config = AppConfig.load();
+        assertTrue(config.submissionDirectory().toString().contains("testdata"));
+        assertEquals(70.0, config.similarityThreshold());
     }
 }
