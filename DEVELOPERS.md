@@ -76,7 +76,7 @@ from the service (Andrew wires this).
 ---
 
 ## 2. Sama — Phase 2 Similarity Algorithm
-
+                  
 **Owns:**
 - `src/main/java/edu/os2/plagiarismchecker/model/Ngram.java`
 - `src/main/java/edu/os2/plagiarismchecker/model/SimilarityResult.java`
