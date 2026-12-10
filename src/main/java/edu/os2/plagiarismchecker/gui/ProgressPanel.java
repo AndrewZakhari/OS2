@@ -1,34 +1,68 @@
 package edu.os2.plagiarismchecker.gui;
 
 import java.awt.BorderLayout;
+import java.awt.GridLayout;
 
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
+import javax.swing.SwingConstants;
 
-/**
- * Progress bar, phase label, compared/total counts and total execution time. OWNER: Nada.
- */
-public final class ProgressPanel extends JPanel {
+public class ProgressPanel extends JPanel {
 
     private final JProgressBar progressBar = new JProgressBar(0, 100);
 
+    private final JLabel phaseLabel =
+            new JLabel("Phase: Waiting", SwingConstants.LEFT);
+
+    private final JLabel elapsedLabel =
+            new JLabel("Elapsed time: 0.00 seconds", SwingConstants.RIGHT);
+
     public ProgressPanel() {
-        super(new BorderLayout());
-        // TODO(Nada): assemble progress bar + status labels.
+        setLayout(new BorderLayout(8, 5));
+        setBorder(BorderFactory.createTitledBorder("Execution Progress"));
+
+        progressBar.setStringPainted(true);
+        progressBar.setString("Waiting...");
+        progressBar.setValue(0);
+
+        JPanel informationPanel = new JPanel(new GridLayout(1, 2, 10, 0));
+
+        informationPanel.add(phaseLabel);
+        informationPanel.add(elapsedLabel);
+
+        add(progressBar, BorderLayout.CENTER);
+        add(informationPanel, BorderLayout.SOUTH);
     }
 
-    /** Update compared / total pairs. TODO(Nada): implement. */
     public void setProgress(int compared, int total) {
-        throw new UnsupportedOperationException("TODO(Nada): implement ProgressPanel.setProgress()");
+        int percentage;
+
+        if (total <= 0) {
+            percentage = 100;
+        } else {
+            percentage = (int) Math.round(
+                    (compared * 100.0) / total
+            );
+        }
+
+        percentage = Math.max(0, Math.min(100, percentage));
+
+        progressBar.setValue(percentage);
+        progressBar.setString(compared + " / " + total
+                + " (" + percentage + "%)");
     }
 
-    /** Show elapsed wall-clock time. TODO(Nada): implement. */
     public void setElapsedMillis(long millis) {
-        throw new UnsupportedOperationException("TODO(Nada): implement ProgressPanel.setElapsedMillis()");
+        double seconds = millis / 1000.0;
+
+        elapsedLabel.setText(
+                String.format("Elapsed time: %.2f seconds", seconds)
+        );
     }
 
-    /** Show current phase ("Preparation" / "Comparison" / "Done"). TODO(Nada): implement. */
     public void setPhase(String phase) {
-        throw new UnsupportedOperationException("TODO(Nada): implement ProgressPanel.setPhase()");
+        phaseLabel.setText("Phase: " + phase);
     }
 }
