@@ -1,4 +1,3 @@
-
 package edu.os2.plagiarismchecker.gui;
 
 import java.awt.BorderLayout;
@@ -23,24 +22,21 @@ import edu.os2.plagiarismchecker.model.WorkerStatus;
 public final class ThreadStatusPanel extends JPanel {
 
     private final DefaultTableModel tableModel;
-
     private final JTable table;
 
     public ThreadStatusPanel() {
         super(new BorderLayout());
 
         setBorder(
-                BorderFactory.createTitledBorder("Thread Status")
-        );
+                BorderFactory.createTitledBorder("Thread Status"));
 
         tableModel = new DefaultTableModel(
-                new Object[]{
-                    "Thread",
-                    "Activity",
-                    "Elapsed (ms)"
+                new Object[] {
+                        "Thread",
+                        "Activity",
+                        "Elapsed (ms)"
                 },
-                0
-        ) {
+                0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -54,8 +50,7 @@ public final class ThreadStatusPanel extends JPanel {
 
         add(
                 new JScrollPane(table),
-                BorderLayout.CENTER
-        );
+                BorderLayout.CENTER);
     }
 
     /**
@@ -64,13 +59,10 @@ public final class ThreadStatusPanel extends JPanel {
     public void setStatuses(List<WorkerStatus> statuses) {
 
         // Copy statuses before sorting.
-        List<WorkerStatus> sortedStatuses =
-                new ArrayList<>();
+        List<WorkerStatus> sortedStatuses = new ArrayList<>();
 
         if (statuses != null) {
-
             for (WorkerStatus status : statuses) {
-
                 if (status != null) {
                     sortedStatuses.add(status);
                 }
@@ -80,9 +72,7 @@ public final class ThreadStatusPanel extends JPanel {
         // Sort by worker ID.
         sortedStatuses.sort(
                 Comparator.comparingInt(
-                        WorkerStatus::workerId
-                )
-        );
+                        WorkerStatus::workerId));
 
         // Clear previous rows.
         tableModel.setRowCount(0);
@@ -90,13 +80,14 @@ public final class ThreadStatusPanel extends JPanel {
         // Display the latest status of each thread.
         for (WorkerStatus status : sortedStatuses) {
 
-            tableModel.addRow(new Object[]{
+            tableModel.addRow(new Object[] {
 
-                "Thread " + (status.workerId() + 1),
+                    // Worker IDs are already 1-based.
+                    "Thread " + status.workerId(),
 
-                status.activity(),
+                    status.activity(),
 
-                status.elapsedMillis()
+                    status.elapsedMillis()
             });
         }
     }
