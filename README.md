@@ -69,11 +69,11 @@ Setup and run instructions are in `TUTORIAL.md`; the team Git workflow is in `GI
 | Nouran | Shared Swing GUI only: input controls (`InputPanel`), suspicious-pairs table, thread-status table |
 
 The GUI is co-owned: Nada assembles and drives the window; Nouran implements the three input/table
-components that Nada's controller calls through the frozen signatures in `AGENTS.md` §6.
+components that Nada's controller calls through the shared signatures in `ARCHITECTURE.md` §5.
 
 ## Code documentation
 
-Public types and methods are documented with Javadoc. See `AGENTS.md` for the architecture and
+Public types and methods are documented with Javadoc. See `ARCHITECTURE.md` for the design and
 `DEVELOPERS.md` for the per-developer work breakdown.
 
 ## Interpreting results

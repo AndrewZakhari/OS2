@@ -7,7 +7,7 @@ One person (Andrew) creates the shared GitHub repository first; everyone else fo
 
 ## 0. Ground rule
 
-**Only edit files you own** (`// OWNER: <Name>` in each source file, `AGENTS.md` §5,
+**Only edit files you own** (`// OWNER: <Name>` in each source file, `ARCHITECTURE.md` §4,
 `DEVELOPERS.md`). Never "fix" another developer's `TODO` — open an issue or comment on their PR
 instead. Commit messages must say what you implemented and which `TODO(<Name>)` you closed.
 
@@ -18,13 +18,13 @@ instead. Commit messages must say what you implemented and which `TODO(<Name>)` 
 **Repo owner (Andrew):**
 1. Create a GitHub repo, e.g. `os2-plagiarism-checker` (public or private as the course requires).
 2. Add collaborators (the other four) and protect `main` if desired.
-3. Push the initial scaffold:
+3. Push the initial project:
 
 ```bat
 git init
 git remote add origin https://github.com/<org>/os2-plagiarism-checker.git
 git add .
-git commit -m "chore: scaffold Project #6 plagiarism checker"
+git commit -m "chore: initial Project #6 plagiarism checker"
 git push -u origin main
 ```
 

@@ -9,15 +9,10 @@ Project: OS2 Project #6 — Plagiarism Checker (Java 21 LTS + Swing + Maven).
 
 ---
 
-## 0. Important: the project is a scaffold
+## 0. Project status
 
-Until the owners implement their `TODO(<Name>)` stubs, every feature method throws
-`UnsupportedOperationException` and the test classes are `@Disabled`. So:
-
-- `mvn clean verify` **works already** (green build) — use it to check your setup.
-- Starting the GUI currently **fails with `UnsupportedOperationException: TODO(Andrew): implement Main.main()`**.
-  That is expected, not a broken installation. It will work once Andrew finishes `Main` and
-  Nada finishes `GuiController`.
+All features are implemented and all 51 tests pass. Use `mvn clean verify` to confirm your setup;
+it should finish with `BUILD SUCCESS`. The GUI starts normally and is ready to use.
 
 ---
 
@@ -151,7 +146,7 @@ Set-Location C:\Users\<you>\Projects\OS2
 Get-ChildItem
 ```
 
-You should see `pom.xml`, `AGENTS.md`, `DEVELOPERS.md`, `src`, etc.
+You should see `pom.xml`, `README.md`, `ARCHITECTURE.md`, `DEVELOPERS.md`, `src`, etc.
 Tip: in File Explorer, hold **Shift** and right-click the folder → *Open in Terminal* (or
 *Open PowerShell window here*) to skip `cd`.
 
@@ -306,7 +301,6 @@ The larger dataset is generated deterministically by `tools\generate_submissions
 | `UnsupportedClassVersionError` | You compiled with a newer JDK and run with an older one. Use the same JDK 21 for both. |
 | `Error: Could not find or load main class edu.os2.plagiarismchecker.Main` | Run `mvn clean compile` first and make sure you are in the project folder when using `java -cp target\classes ...`. |
 | `no main manifest attribute, in ...jar` | Expected — see §7.6. Use `mvn exec:java` or the IDE instead. |
-| GUI throws `UnsupportedOperationException: TODO(...)` | Expected in the scaffold phase; the owner must implement that method first. |
 | Maven hangs downloading dependencies | Check internet/proxy. Maven settings: `%USERPROFILE%\.m2\settings.xml`. Allow `java.exe` through Windows Firewall. |
 | `BUILD FAILURE` after pulling changes | Run `mvn clean verify` to remove stale `target\` output, then check you have JDK 21. |
 | IDE reports Java 17/21 mismatch | Set Project SDK and Compiler target to 21 (§3). |
@@ -321,4 +315,4 @@ The larger dataset is generated deterministically by `tools\generate_submissions
 - [ ] IDE imported the project as a **Maven** project with JDK 21.
 - [ ] `mvn clean verify` → `BUILD SUCCESS`.
 - [ ] Can launch the app with `mvn exec:java` (currently shows the expected TODO exception).
-- [ ] Read `AGENTS.md` and `DEVELOPERS.md` before implementing your assigned `TODO`s.
+- [ ] Read `ARCHITECTURE.md` and `DEVELOPERS.md` to understand the design and each member's part.

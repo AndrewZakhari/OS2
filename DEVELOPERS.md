@@ -1,7 +1,7 @@
 # DEVELOPERS.md — Exact Work Assignment
 
 Team: **Ameer, Sama, Andrew, Nada, Nouran** (5 members).
-Project: **OS2 Project #6 — Plagiarism Checker** (see `OS2 Projects.pdf` and `AGENTS.md`).
+Project: **OS2 Project #6 — Plagiarism Checker** (see `OS2 Projects.pdf` and `ARCHITECTURE.md`).
 
 This document tells each developer **exactly** what to do. Every Java file already contains a
 `// OWNER: <Name>` marker and `TODO(<Name>): ...` stubs. Implement **only** your own TODOs.
@@ -24,7 +24,7 @@ Nada  (GUI share: shell/controller/matrix/progress + wiring in Main)
 ```
 
 Work can start in parallel because all cross-feature signatures are already fixed in
-`AGENTS.md` §6. Andrew owns both ends of the chain: implement the foundation (§3b) first so the
+`ARCHITECTURE.md` §5. Andrew owns both ends of the chain: implement the foundation (§3b) first so the
 others can compile, then come back to orchestration (§3). Only the final wiring in `Main`
 (Andrew) and `GuiController` (Nada) needs everyone to be done.
 
@@ -32,7 +32,7 @@ others can compile, then come back to orchestration (§3). Only the final wiring
 and `ThreadStatusPanel`; Nada implements `MainFrame`, `GuiController`, `SimilarityMatrixPanel`
 and `ProgressPanel`. They may review each other's interfaces but must never write code in each
 other's files. Nada's controller calls Nouran's already-frozen public methods — agree on them
-before starting (they are listed in `AGENTS.md` §6).
+before starting (they are listed in `ARCHITECTURE.md` §5).
 
 ---
 
@@ -206,7 +206,7 @@ the co-owned panels live; the test directory has >= 10 submissions with real mod
 
 > The GUI is **co-owned** with Nouran. Nouran writes `InputPanel`, `SuspiciousPairsPanel` and
 > `ThreadStatusPanel` (see §5); you write the four files below and integrate his three panels.
-> Do not implement his files, and do not change the signatures listed in `AGENTS.md` §6.
+> Do not implement his files, and do not change the signatures listed in `ARCHITECTURE.md` §5.
 
 **Owns:**
 - `src/main/java/edu/os2/plagiarismchecker/gui/MainFrame.java`
@@ -248,7 +248,7 @@ without you touching them.
 > `config/*`, `util/*`, `exception/*`, `Main`, `application.properties`, test data and docs) —
 > see §3b. You share the GUI with Nada: he writes `MainFrame`, `GuiController`,
 > `SimilarityMatrixPanel` and `ProgressPanel` (§4); you write the three files below. Do not
-> change the public method signatures he calls — they are frozen in `AGENTS.md` §6.
+> change the public method signatures he calls — they are listed in `ARCHITECTURE.md` §5.
 
 **Owns:**
 - `src/main/java/edu/os2/plagiarismchecker/gui/InputPanel.java`
