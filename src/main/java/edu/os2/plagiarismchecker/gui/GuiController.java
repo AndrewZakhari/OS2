@@ -28,6 +28,9 @@ import edu.os2.plagiarismchecker.preparation.Tokenizer;
 
 public class GuiController implements ProgressListener {
 
+    private static final long TABLE_REFRESH_INTERVAL_MILLIS = 100L;
+    private static final long STATUS_REFRESH_INTERVAL_MILLIS = 50L;
+
     private final MainFrame frame;
 
     private final List<String> submissionNames = new ArrayList<>();
@@ -39,6 +42,8 @@ public class GuiController implements ProgressListener {
             new HashMap<>();
 
     private long startTimeMillis;
+    private long lastTableRefreshMillis;
+    private long lastStatusRefreshMillis;
 
     public GuiController(MainFrame frame) {
         this.frame = frame;
@@ -106,6 +111,8 @@ public class GuiController implements ProgressListener {
         frame.inputPanel().setRunning(true);
 
         startTimeMillis = System.currentTimeMillis();
+        lastTableRefreshMillis = startTimeMillis;
+        lastStatusRefreshMillis = startTimeMillis;
 
         Thread backgroundThread = new Thread(() -> {
 
@@ -257,15 +264,11 @@ public class GuiController implements ProgressListener {
 
                 suspiciousPairs.add(result);
 
-                suspiciousPairs.sort(
-                        Comparator.comparingDouble(
-                                SimilarityResult::similarityPercent
-                        ).reversed()
-                );
-
-                frame.suspiciousPairsPanel().setResults(
-                        new ArrayList<>(suspiciousPairs)
-                );
+                long now = System.currentTimeMillis();
+                if (now - lastTableRefreshMillis >= TABLE_REFRESH_INTERVAL_MILLIS) {
+                    refreshSuspiciousTable();
+                    lastTableRefreshMillis = now;
+                }
             }
 
             frame.progressPanel().setPhase("Comparing Submissions");
@@ -289,14 +292,18 @@ public class GuiController implements ProgressListener {
                     status
             );
 
-            List<WorkerStatus> statuses =
-                    new ArrayList<>(workerStatuses.values());
+            long now = System.currentTimeMillis();
+            if (now - lastStatusRefreshMillis >= STATUS_REFRESH_INTERVAL_MILLIS) {
+                List<WorkerStatus> statuses =
+                        new ArrayList<>(workerStatuses.values());
 
-            statuses.sort(
-                    Comparator.comparingInt(WorkerStatus::workerId)
-            );
+                statuses.sort(
+                        Comparator.comparingInt(WorkerStatus::workerId)
+                );
 
-            frame.threadStatusPanel().setStatuses(statuses);
+                frame.threadStatusPanel().setStatuses(statuses);
+                lastStatusRefreshMillis = now;
+            }
         });
     }
 
@@ -312,16 +319,22 @@ public class GuiController implements ProgressListener {
                     report.totalPairs()
             );
 
-            frame.progressPanel().setElapsedMillis(
-                    report.totalExecutionMillis()
-            );
+            long totalWallMillis = System.currentTimeMillis() - startTimeMillis;
 
-            frame.suspiciousPairsPanel().setResults(
-                    report.suspiciousPairs()
-            );
+            frame.progressPanel().setElapsedMillis(totalWallMillis);
 
             suspiciousPairs.clear();
             suspiciousPairs.addAll(report.suspiciousPairs());
+            refreshSuspiciousTable();
+
+            List<WorkerStatus> finalStatuses =
+                    new ArrayList<>(workerStatuses.values());
+
+            finalStatuses.sort(
+                    Comparator.comparingInt(WorkerStatus::workerId)
+            );
+
+            frame.threadStatusPanel().setStatuses(finalStatuses);
 
             frame.inputPanel().setRunning(false);
 
@@ -335,6 +348,11 @@ public class GuiController implements ProgressListener {
                             + "\nSuspicious pairs: "
                             + report.suspiciousPairs().size()
                             + "\nExecution time: "
+                            + String.format(
+                                    "%.2f seconds",
+                                    totalWallMillis / 1000.0
+                            )
+                            + "\nChecker time: "
                             + String.format(
                                     "%.2f seconds",
                                     report.totalExecutionMillis() / 1000.0
@@ -381,6 +399,19 @@ public class GuiController implements ProgressListener {
         long elapsed = System.currentTimeMillis() - startTimeMillis;
 
         frame.progressPanel().setElapsedMillis(elapsed);
+    }
+
+    private void refreshSuspiciousTable() {
+
+        suspiciousPairs.sort(
+                Comparator.comparingDouble(
+                        SimilarityResult::similarityPercent
+                ).reversed()
+        );
+
+        frame.suspiciousPairsPanel().setResults(
+                new ArrayList<>(suspiciousPairs)
+        );
     }
 
     private void onEdt(Runnable task) {
