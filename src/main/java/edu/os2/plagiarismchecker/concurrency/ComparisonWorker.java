@@ -58,6 +58,7 @@ public final class ComparisonWorker implements Runnable {
 
     @Override
     public void run() {
+        long cumulativeMicros = 0L;
         try {
             while (!Thread.currentThread().isInterrupted()) {
                 Optional<SubmissionPair> next = pairQueue.pollNext();
@@ -68,8 +69,8 @@ public final class ComparisonWorker implements Runnable {
                 SubmissionPair pair = next.get();
                 String activity = describe(null, pair);
                 long startedNanos = System.nanoTime();
-                statusTracker.update(workerId, activity, 0L);
-                notifyStatus(activity, 0L);
+                statusTracker.update(workerId, activity, cumulativeMicros);
+                notifyStatus(activity, cumulativeMicros);
 
                 try {
                     SimilarityResult result = comparator.compare(pair, thresholdPercent);
@@ -79,8 +80,9 @@ public final class ComparisonWorker implements Runnable {
                     registry.recordIfSuspicious(result);
 
                     long elapsedMicros = TimeUnit.NANOSECONDS.toMicros(System.nanoTime() - startedNanos);
-                    statusTracker.update(workerId, activity, elapsedMicros);
-                    notifyStatus(activity, elapsedMicros);
+                    cumulativeMicros += elapsedMicros;
+                    statusTracker.update(workerId, activity, cumulativeMicros);
+                    notifyStatus(activity, cumulativeMicros);
 
                     int compared = comparedCounter.incrementAndGet();
                     listener.onPairCompared(result, compared, totalPairs);
@@ -93,8 +95,8 @@ public final class ComparisonWorker implements Runnable {
         } catch (RuntimeException e) {
             reportError(e);
         } finally {
-            statusTracker.update(workerId, "Finished", 0L);
-            notifyStatus("Finished", 0L);
+            statusTracker.update(workerId, "Finished", cumulativeMicros);
+            notifyStatus("Finished", cumulativeMicros);
             doneLatch.countDown();
         }
     }

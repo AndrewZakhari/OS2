@@ -29,7 +29,7 @@ public final class ThreadStatusPanel extends JPanel {
                 new Object[] {
                         "Thread",
                         "Activity",
-                        "Elapsed (ms)"
+                        "Active (ms)"
                 },
                 0) {
             @Override
