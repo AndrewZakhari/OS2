@@ -1,6 +1,6 @@
 # OS2 Project #6 — Plagiarism Checker
 
-> Skeleton documentation. OWNER: Andrew (fill in the TODOs; see `DEVELOPERS.md` §3b).
+> Full write-up in `doc.md`. Quick setup and run steps are in `TUTORIAL.md`.
 
 ## Project description
 
@@ -52,9 +52,9 @@ Run `benchmark.bat` (Windows) or `benchmark.sh` (Linux/macOS) to time the same w
   matrix writes, suspicious sorting, worker status, worker error handling, and an end-to-end
   service test that asserts the phase barrier (no pair compared before `onPreparationFinished`).
 
-**Still to be integrated:** Ameer's preparation pipeline, Sama's similarity algorithm, and the GUI
-components owned by Nada and Nouran are intentionally left as `TODO` stubs for their owners.
-No deviations from the PDF specification.
+**Integrated:** Ameer's preparation pipeline, Sama's similarity algorithm and the GUI components
+owned by Nada and Nouran are all finished and wired together. No deviations from the PDF
+specification. See `doc.md` for the full story.
 
 Setup and run instructions are in `TUTORIAL.md`; the team Git workflow is in `GIT.md`.
 
@@ -73,7 +73,7 @@ components that Nada's controller calls through the shared signatures in `ARCHIT
 
 ## Code documentation
 
-Public types and methods are documented with Javadoc. See `ARCHITECTURE.md` for the design and
+See `doc.md` for the full documentation, `ARCHITECTURE.md` for the class layout and
 `DEVELOPERS.md` for the per-developer work breakdown.
 
 ## Interpreting results
@@ -82,5 +82,5 @@ Public types and methods are documented with Javadoc. See `ARCHITECTURE.md` for 
 - A pair is **suspicious** when similarity `>=` threshold (default 70%).
 - The matrix cell for a pair is colored as soon as that pair is compared (Andrew emits the value
   through `ProgressListener.onPairCompared`); suspicious pairs also appear in the sorted table.
-  Andrew writes both `(i,j)` and `(j,i)` so the grid stays symmetric. Exact colors will be chosen
-  by Nada (matrix/progress panels) and Nouran (table panels) when their GUI work is integrated.
+  Andrew writes both `(i,j)` and `(j,i)` so the grid stays symmetric. The matrix shades cells by
+  percentage and highlights suspicious ones in red.
