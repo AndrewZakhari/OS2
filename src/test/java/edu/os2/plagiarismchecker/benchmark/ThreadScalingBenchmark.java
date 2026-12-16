@@ -20,28 +20,13 @@ import edu.os2.plagiarismchecker.preparation.SubmissionLoader;
 import edu.os2.plagiarismchecker.preparation.SubmissionPreparer;
 import edu.os2.plagiarismchecker.preparation.Tokenizer;
 
-/**
- * Small command-line benchmark for comparing 1 thread vs many threads.
- *
- * <p>OWNER: Andrew. This class is intentionally not named {@code *Test}, so Maven Surefire does
- * not run it during {@code mvn verify}.</p>
- *
- * <p>Usage:</p>
- * <pre>
- *   ThreadScalingBenchmark [directory] [repeats] [stepDelayMillis] [threads...]
- * </pre>
- *
- * <p>Example: {@code ThreadScalingBenchmark src/test/resources/testdata/large/submissions 2 0 1,2,4,8,16}.
- * Set {@code stepDelayMillis} to 1-2 to exaggerate the GUI's real-time updates; leave it at 0 to
- * measure pure computation.</p>
- */
 public final class ThreadScalingBenchmark {
 
     private static final String DEFAULT_DIRECTORY = "src/test/resources/testdata/large/submissions";
     private static final double THRESHOLD = 70.0;
 
     private ThreadScalingBenchmark() {
-        // utility class
+
     }
 
     public static void main(String[] args) throws Exception {
@@ -103,7 +88,6 @@ public final class ThreadScalingBenchmark {
                 .toArray();
     }
 
-    /** Discards all progress events so callback cost does not affect the timing. */
     private static final class NoOpListener implements ProgressListener {
         @Override public void onSubmissionDiscovered(String name, int index) { }
         @Override public void onSubmissionPrepared(String name, int done, int total) { }

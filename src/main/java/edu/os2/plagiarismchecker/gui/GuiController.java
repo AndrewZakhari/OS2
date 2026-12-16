@@ -30,14 +30,11 @@ public class GuiController implements ProgressListener {
 
     private final MainFrame frame;
 
-    // Submission names in the same order as their matrix indexes.
     private final List<String> submissionNames = new ArrayList<>();
 
-    // Suspicious pairs received during comparison.
     private final List<SimilarityResult> suspiciousPairs =
             new ArrayList<>();
 
-    // Latest status for each worker.
     private final Map<Integer, WorkerStatus> workerStatuses =
             new HashMap<>();
 
@@ -49,16 +46,12 @@ public class GuiController implements ProgressListener {
         frame.inputPanel().setStartAction(this::startCheck);
     }
 
-    /**
-     * Starts the plagiarism check in a background thread.
-     */
     private void startCheck() {
 
         Path directory = frame.inputPanel().getDirectory();
         double threshold = frame.inputPanel().getThreshold();
         int threadCount = frame.inputPanel().getThreadCount();
 
-        // Validate the selected directory.
         if (directory == null) {
             JOptionPane.showMessageDialog(
                     frame,
@@ -89,7 +82,6 @@ public class GuiController implements ProgressListener {
             return;
         }
 
-        // Reset previous results.
         submissionNames.clear();
         suspiciousPairs.clear();
         workerStatuses.clear();
@@ -115,7 +107,6 @@ public class GuiController implements ProgressListener {
 
         startTimeMillis = System.currentTimeMillis();
 
-        // Run the service outside the Swing Event Dispatch Thread.
         Thread backgroundThread = new Thread(() -> {
 
             try {
@@ -147,13 +138,8 @@ public class GuiController implements ProgressListener {
         backgroundThread.start();
     }
 
-    /**
-     * Creates all required backend objects and connects them
-     * to the plagiarism checking service.
-     */
     private PlagiarismCheckService buildService(AppConfig config) {
 
-        // Preparation dependencies.
         SourceNormalizer normalizer = new SourceNormalizer();
 
         IdentifierReplacer identifierReplacer =
@@ -168,7 +154,6 @@ public class GuiController implements ProgressListener {
                         tokenizer
                 );
 
-        // Comparison dependencies.
         NgramGenerator ngramGenerator =
                 new NgramGenerator();
 
@@ -181,7 +166,6 @@ public class GuiController implements ProgressListener {
                         similarityCalculator
                 );
 
-        // Orchestration dependencies.
         SubmissionLoader submissionLoader =
                 new SubmissionLoader();
 
@@ -197,9 +181,6 @@ public class GuiController implements ProgressListener {
         );
     }
 
-    /**
-     * Called when a submission is discovered.
-     */
     @Override
     public void onSubmissionDiscovered(String name, int index) {
 
@@ -213,9 +194,6 @@ public class GuiController implements ProgressListener {
         });
     }
 
-    /**
-     * Called whenever a submission finishes preparation.
-     */
     @Override
     public void onSubmissionPrepared(
             String name,
@@ -236,10 +214,6 @@ public class GuiController implements ProgressListener {
         });
     }
 
-    /**
-     * Called after all submissions have been prepared.
-     * Comparison can begin after this callback.
-     */
     @Override
     public void onPreparationFinished(int total) {
 
@@ -263,9 +237,6 @@ public class GuiController implements ProgressListener {
         });
     }
 
-    /**
-     * Called whenever a pair of submissions is compared.
-     */
     @Override
     public void onPairCompared(
             SimilarityResult result,
@@ -308,9 +279,6 @@ public class GuiController implements ProgressListener {
         });
     }
 
-    /**
-     * Called whenever a worker changes its activity.
-     */
     @Override
     public void onWorkerStatusChanged(WorkerStatus status) {
 
@@ -332,9 +300,6 @@ public class GuiController implements ProgressListener {
         });
     }
 
-    /**
-     * Called when the complete plagiarism check finishes.
-     */
     @Override
     public void onFinished(CheckReport report) {
 
@@ -351,7 +316,6 @@ public class GuiController implements ProgressListener {
                     report.totalExecutionMillis()
             );
 
-            // Display the final suspicious-pairs list.
             frame.suspiciousPairsPanel().setResults(
                     report.suspiciousPairs()
             );
@@ -381,9 +345,6 @@ public class GuiController implements ProgressListener {
         });
     }
 
-    /**
-     * Called when an error occurs during the process.
-     */
     @Override
     public void onError(String phase, Throwable cause) {
 
@@ -415,9 +376,6 @@ public class GuiController implements ProgressListener {
         });
     }
 
-    /**
-     * Updates elapsed time while the process is running.
-     */
     private void updateElapsedTime() {
 
         long elapsed = System.currentTimeMillis() - startTimeMillis;
@@ -425,9 +383,6 @@ public class GuiController implements ProgressListener {
         frame.progressPanel().setElapsedMillis(elapsed);
     }
 
-    /**
-     * Ensures that Swing components are updated on the EDT.
-     */
     private void onEdt(Runnable task) {
 
         if (SwingUtilities.isEventDispatchThread()) {

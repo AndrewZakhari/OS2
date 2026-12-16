@@ -13,7 +13,6 @@ import edu.os2.plagiarismchecker.model.PreparedSubmission;
 import edu.os2.plagiarismchecker.model.SimilarityResult;
 import edu.os2.plagiarismchecker.model.SubmissionPair;
 
-/** OWNER: Sama — tests for Jaccard similarity and pair classification. */
 class SimilarityCalculatorTest {
 
     private static final Ngram A = new Ngram("a", "b", "c");

@@ -3,10 +3,8 @@ package edu.os2.plagiarismchecker.preparation;
 import edu.os2.plagiarismchecker.util.Constants;
 import edu.os2.plagiarismchecker.util.JavaKeywords;
 
-/** Replaces non-keyword identifiers with ID. OWNER: Ameer. */
 public final class IdentifierReplacer {
 
-    /** Replace identifiers outside {@link JavaKeywords#KEYWORDS} with ID; keep numbers and literals. */
     public String replaceIdentifiers(String normalizedSource) {
         if (normalizedSource == null || normalizedSource.isEmpty()) {
             return "";
@@ -50,7 +48,6 @@ public final class IdentifierReplacer {
         return out.toString();
     }
 
-    /** Copy one quoted literal and return the index after it. */
     private int copyQuoted(String source, StringBuilder out, int start, boolean textBlock) {
         String opening = textBlock ? "\"\"\"" : String.valueOf(source.charAt(start));
         out.append(opening);
@@ -73,7 +70,6 @@ public final class IdentifierReplacer {
         return index;
     }
 
-    /** Return the end index of a numeric literal. */
     private int scanNumberEnd(String source, int start) {
         int index = start + 1;
         while (index < source.length()) {
@@ -90,7 +86,6 @@ public final class IdentifierReplacer {
         return index;
     }
 
-    /** True for decimal or hexadecimal exponent markers. */
     private boolean isExponentMarker(char digit) {
         return digit == 'e' || digit == 'E' || digit == 'p' || digit == 'P';
     }

@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import edu.os2.plagiarismchecker.model.WorkerStatus;
 
-/** OWNER: Andrew. */
 class WorkerStatusTrackerTest {
 
     @Test

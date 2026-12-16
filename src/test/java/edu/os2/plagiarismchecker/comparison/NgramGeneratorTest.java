@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 import edu.os2.plagiarismchecker.model.Ngram;
 import edu.os2.plagiarismchecker.model.PreparedSubmission;
 
-/** OWNER: Sama — tests for 3-gram generation. */
 class NgramGeneratorTest {
 
     @Test

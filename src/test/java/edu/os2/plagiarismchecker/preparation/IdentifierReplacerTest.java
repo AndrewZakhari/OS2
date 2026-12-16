@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-/** OWNER: Ameer — tests for {@link IdentifierReplacer}. */
 class IdentifierReplacerTest {
 
     @Test

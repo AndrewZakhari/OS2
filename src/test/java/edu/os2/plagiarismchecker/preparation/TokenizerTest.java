@@ -17,7 +17,6 @@ import edu.os2.plagiarismchecker.exception.SubmissionReadException;
 import edu.os2.plagiarismchecker.model.PreparedSubmission;
 import edu.os2.plagiarismchecker.model.Submission;
 
-/** OWNER: Ameer — tests for {@link Tokenizer} and the full Phase 1 pipeline. */
 class TokenizerTest {
 
     @TempDir

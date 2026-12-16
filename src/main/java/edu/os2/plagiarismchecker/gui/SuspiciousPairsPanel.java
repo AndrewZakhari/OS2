@@ -15,12 +15,6 @@ import javax.swing.table.DefaultTableModel;
 
 import edu.os2.plagiarismchecker.model.SimilarityResult;
 
-/**
- * Table of suspicious pairs sorted by descending similarity.
- * OWNER: Nouran (GUI share with Nada).
- *
- * Columns: Team A | Team B | Similarity %.
- */
 public final class SuspiciousPairsPanel extends JPanel {
 
     private final DefaultTableModel tableModel;
@@ -59,13 +53,8 @@ public final class SuspiciousPairsPanel extends JPanel {
         );
     }
 
-    /**
-     * Replaces the table rows with suspicious results.
-     * Results are sorted from highest to lowest similarity.
-     */
     public void setResults(List<SimilarityResult> results) {
 
-        // Keep only suspicious results.
         List<SimilarityResult> sortedResults =
                 new ArrayList<>();
 
@@ -79,17 +68,14 @@ public final class SuspiciousPairsPanel extends JPanel {
             }
         }
 
-        // Sort by similarity percentage descending.
         sortedResults.sort(
                 Comparator.comparingDouble(
                         SimilarityResult::similarityPercent
                 ).reversed()
         );
 
-        // Remove previous rows.
         tableModel.setRowCount(0);
 
-        // Add the new results.
         for (SimilarityResult result : sortedResults) {
 
             tableModel.addRow(new Object[]{

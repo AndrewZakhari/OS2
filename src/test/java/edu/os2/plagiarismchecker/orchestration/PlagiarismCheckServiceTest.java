@@ -19,7 +19,6 @@ import edu.os2.plagiarismchecker.model.SimilarityResult;
 import edu.os2.plagiarismchecker.model.Submission;
 import edu.os2.plagiarismchecker.model.SubmissionPair;
 
-/** OWNER: Andrew. Uses the package-private test seam — no other developer's code is touched. */
 class PlagiarismCheckServiceTest {
 
     @TempDir

@@ -3,10 +3,8 @@ package edu.os2.plagiarismchecker.preparation;
 import java.util.Arrays;
 import java.util.stream.Collectors;
 
-/** Removes comments and extra whitespace. OWNER: Ameer. */
 public final class SourceNormalizer {
 
-    /** Strip comments, blank lines and whitespace runs; keep comment-like text inside literals. */
     public String normalize(String rawSource) {
         if (rawSource == null || rawSource.isEmpty()) {
             return "";

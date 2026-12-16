@@ -3,10 +3,8 @@ package edu.os2.plagiarismchecker.preparation;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Splits prepared source into ordered tokens. OWNER: Ameer. */
 public final class Tokenizer {
 
-    /** Tokenize in source order; literals stay whole, other symbols become single-char tokens. */
     public List<String> tokenize(String source) {
         if (source == null || source.isEmpty()) {
             return List.of();
@@ -51,7 +49,6 @@ public final class Tokenizer {
         return List.copyOf(tokens);
     }
 
-    /** Add one quoted literal to the token list and return the index after it. */
     private int readLiteral(String source, List<String> tokens, int start, boolean textBlock) {
         String opening = textBlock ? "\"\"\"" : String.valueOf(source.charAt(start));
         StringBuilder literal = new StringBuilder(opening);
@@ -75,7 +72,6 @@ public final class Tokenizer {
         return index;
     }
 
-    /** Return the end index of a numeric literal. */
     private int scanNumberEnd(String source, int start) {
         int index = start + 1;
         while (index < source.length()) {
@@ -92,7 +88,6 @@ public final class Tokenizer {
         return index;
     }
 
-    /** True for decimal or hexadecimal exponent markers. */
     private boolean isExponentMarker(char digit) {
         return digit == 'e' || digit == 'E' || digit == 'p' || digit == 'P';
     }

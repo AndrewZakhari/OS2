@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import edu.os2.plagiarismchecker.model.PreparedSubmission;
 import edu.os2.plagiarismchecker.model.SubmissionPair;
 
-/** OWNER: Andrew. */
 class PairGeneratorTest {
 
     private static List<PreparedSubmission> submissions(int count) {

@@ -3,16 +3,6 @@ package edu.os2.plagiarismchecker.concurrency;
 import java.util.Arrays;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
-/**
- * Thread-safe N×N similarity matrix.
- *
- * <p>Several workers write different cells concurrently while the GUI reads snapshots. All
- * access is guarded by a {@link ReentrantReadWriteLock}: writers exclude each other and readers,
- * while concurrent readers are allowed. {@link #snapshot()} deep-copies the whole matrix so the
- * GUI never observes a half-updated array.</p>
- *
- * <p>OWNER: Andrew.</p>
- */
 public final class SimilarityMatrix {
 
     private final double[][] values;
@@ -29,7 +19,6 @@ public final class SimilarityMatrix {
         return values.length;
     }
 
-    /** Store a percentage in cell (row, col). */
     public void set(int row, int col, double percent) {
         checkIndices(row, col);
         lock.writeLock().lock();
@@ -40,7 +29,6 @@ public final class SimilarityMatrix {
         }
     }
 
-    /** Read a cell. */
     public double get(int row, int col) {
         checkIndices(row, col);
         lock.readLock().lock();
@@ -51,7 +39,6 @@ public final class SimilarityMatrix {
         }
     }
 
-    /** Deep copy for GUI rendering. */
     public double[][] snapshot() {
         lock.readLock().lock();
         try {

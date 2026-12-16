@@ -12,7 +12,6 @@ import org.junit.jupiter.api.io.TempDir;
 
 import edu.os2.plagiarismchecker.exception.InvalidConfigurationException;
 
-/** OWNER: Andrew. */
 class AppConfigTest {
 
     @TempDir

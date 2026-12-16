@@ -28,15 +28,6 @@ import edu.os2.plagiarismchecker.model.SubmissionPair;
 import edu.os2.plagiarismchecker.preparation.SubmissionLoader;
 import edu.os2.plagiarismchecker.preparation.SubmissionPreparer;
 
-/**
- * Orchestrates the two phases of the OS assignment and owns all thread coordination.
- *
- * <p>OWNER: Andrew. Never call this from the EDT — Nada runs it on a background thread.</p>
- *
- * <p>The small functional interfaces below are seams for tests: the public constructor wires the
- * real (concrete) collaborators, while a package-private constructor lets tests supply fakes
- * without changing any other developer's code.</p>
- */
 public final class PlagiarismCheckService {
 
     @FunctionalInterface
@@ -60,7 +51,6 @@ public final class PlagiarismCheckService {
     private final PairGenerator pairGenerator;
     private final Comparison comparison;
 
-    /** Production constructor: wires Ameer's and Sama's concrete collaborators. */
     public PlagiarismCheckService(AppConfig config,
                                   SubmissionLoader submissionLoader,
                                   SubmissionPreparer submissionPreparer,
@@ -73,7 +63,6 @@ public final class PlagiarismCheckService {
              pairComparator::compare);
     }
 
-    /** Test seam — package-private, intentionally not part of the public API. */
     PlagiarismCheckService(AppConfig config,
                            SubmissionSource source,
                            Preparation preparation,
@@ -86,20 +75,6 @@ public final class PlagiarismCheckService {
         this.comparison = Objects.requireNonNull(comparison, "comparison");
     }
 
-    /**
-     * Run the full check and return a final report.
-     *
-     * <p>Phase 1 prepares every submission on a pool of {@code config.threadCount()} threads and
-     * waits for a {@link CountDownLatch} to reach zero before Phase 2 starts — this is the hard
-     * barrier required by the PDF. Phase 2 fills a {@link PairQueue}, closes it, starts one
-     * {@link ComparisonWorker} per thread and waits for all of them. Every worker writes to the
-     * protected {@link SimilarityMatrix} and {@link SuspiciousPairRegistry} and reports progress
-     * to the listener.</p>
-     *
-     * @param listener GUI callback (must marshal to the EDT itself)
-     * @return final report with matrix snapshot, sorted suspicious pairs and timings
-     * @throws PlagiarismCheckerException on discovery/preparation failure or interruption
-     */
     public CheckReport run(ProgressListener listener) throws PlagiarismCheckerException {
         Objects.requireNonNull(listener, "listener");
         long startedNanos = System.nanoTime();
@@ -125,7 +100,7 @@ public final class PlagiarismCheckService {
         int total = submissions.size();
         ExecutorService pool = Executors.newFixedThreadPool(workerCount);
         try {
-            // ---------------- PHASE 1: preparation ----------------
+
             PreparedSubmission[] prepared = new PreparedSubmission[total];
             AtomicInteger preparedCounter = new AtomicInteger();
             AtomicReference<Throwable> preparationFailure = new AtomicReference<>();
@@ -157,7 +132,6 @@ public final class PlagiarismCheckService {
             }
             listener.onPreparationFinished(total);
 
-            // ---------------- PHASE 2: comparison ----------------
             List<SubmissionPair> pairs;
             try {
                 pairs = pairGenerator.generate(Arrays.asList(prepared));
@@ -219,7 +193,7 @@ public final class PlagiarismCheckService {
         try {
             listener.onError(phase, cause);
         } catch (RuntimeException ignored) {
-            // A broken error callback must not mask the original failure.
+
         }
     }
 }

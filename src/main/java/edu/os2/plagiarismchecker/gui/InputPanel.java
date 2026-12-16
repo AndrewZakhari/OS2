@@ -21,10 +21,6 @@ import javax.swing.SpinnerNumberModel;
 import edu.os2.plagiarismchecker.config.AppConfig;
 import edu.os2.plagiarismchecker.exception.InvalidConfigurationException;
 
-/**
- * Input controls for the plagiarism checker.
- * OWNER: Nouran (GUI share with Nada).
- */
 public final class InputPanel extends JPanel {
 
     private final JTextField directoryField;
@@ -38,7 +34,6 @@ public final class InputPanel extends JPanel {
     public InputPanel() {
         super(new BorderLayout(10, 10));
 
-        // Load default values from application.properties.
         AppConfig config;
 
         try {
@@ -66,7 +61,6 @@ public final class InputPanel extends JPanel {
                 )
         );
 
-        // Zero means use all available processors.
         int defaultThreads =
                 config.threadCount() == AppConfig.defaultThreadCount()
                         ? 0
@@ -90,9 +84,6 @@ public final class InputPanel extends JPanel {
         startButton.addActionListener(e -> handleStart());
     }
 
-    /**
-     * Builds the input panel layout.
-     */
     private void buildLayout() {
 
         JPanel fieldsPanel = new JPanel(new GridBagLayout());
@@ -102,7 +93,6 @@ public final class InputPanel extends JPanel {
         gbc.insets = new Insets(5, 8, 5, 8);
         gbc.anchor = GridBagConstraints.WEST;
 
-        // Directory row.
         gbc.gridx = 0;
         gbc.gridy = 0;
         fieldsPanel.add(new JLabel("Submissions Directory:"), gbc);
@@ -117,7 +107,6 @@ public final class InputPanel extends JPanel {
         gbc.fill = GridBagConstraints.NONE;
         fieldsPanel.add(browseButton, gbc);
 
-        // Threshold row.
         gbc.gridx = 0;
         gbc.gridy = 1;
         fieldsPanel.add(new JLabel("Similarity Threshold (%):"), gbc);
@@ -125,7 +114,6 @@ public final class InputPanel extends JPanel {
         gbc.gridx = 1;
         fieldsPanel.add(thresholdSpinner, gbc);
 
-        // Thread count row.
         gbc.gridx = 0;
         gbc.gridy = 2;
         fieldsPanel.add(new JLabel("Worker Threads:"), gbc);
@@ -143,9 +131,6 @@ public final class InputPanel extends JPanel {
         add(buttonPanel, BorderLayout.SOUTH);
     }
 
-    /**
-     * Opens a directory chooser.
-     */
     private void chooseDirectory() {
 
         JFileChooser chooser = new JFileChooser();
@@ -167,9 +152,6 @@ public final class InputPanel extends JPanel {
         }
     }
 
-    /**
-     * Returns the selected submissions directory.
-     */
     public Path getDirectory() {
 
         String path = directoryField.getText().trim();
@@ -201,36 +183,23 @@ public final class InputPanel extends JPanel {
         return directory;
     }
 
-    /**
-     * Returns the similarity threshold.
-     */
     public double getThreshold() {
 
         return ((Number) thresholdSpinner.getValue())
                 .doubleValue();
     }
 
-    /**
-     * Returns the selected worker count.
-     * Zero means available processors.
-     */
     public int getThreadCount() {
 
         return ((Number) threadSpinner.getValue())
                 .intValue();
     }
 
-    /**
-     * Assigns the action executed when Start is clicked.
-     */
     public void setStartAction(Runnable action) {
 
         this.startAction = action;
     }
 
-    /**
-     * Enables or disables the inputs while checking is running.
-     */
     public void setRunning(boolean running) {
 
         directoryField.setEnabled(!running);
@@ -240,9 +209,6 @@ public final class InputPanel extends JPanel {
         startButton.setEnabled(!running);
     }
 
-    /**
-     * Validates inputs and executes the assigned action.
-     */
     private void handleStart() {
 
         try {

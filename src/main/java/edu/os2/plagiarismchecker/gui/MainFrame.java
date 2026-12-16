@@ -22,14 +22,11 @@ public class MainFrame extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(8, 8));
 
-        // Top: input controls
         add(inputPanel, BorderLayout.NORTH);
 
-        // Center: similarity matrix
         JScrollPane matrixScrollPane = new JScrollPane(matrixPanel);
         matrixScrollPane.setPreferredSize(new Dimension(650, 450));
 
-        // Right: suspicious pairs and worker statuses
         JSplitPane rightSplitPane = new JSplitPane(
                 JSplitPane.VERTICAL_SPLIT,
                 suspiciousPairsPanel,
@@ -39,7 +36,6 @@ public class MainFrame extends JFrame {
         rightSplitPane.setResizeWeight(0.65);
         rightSplitPane.setDividerLocation(280);
 
-        // Main horizontal split
         JSplitPane mainSplitPane = new JSplitPane(
                 JSplitPane.HORIZONTAL_SPLIT,
                 matrixScrollPane,
@@ -51,7 +47,6 @@ public class MainFrame extends JFrame {
 
         add(mainSplitPane, BorderLayout.CENTER);
 
-        // Bottom: progress and execution information
         add(progressPanel, BorderLayout.SOUTH);
 
         setMinimumSize(new Dimension(950, 600));

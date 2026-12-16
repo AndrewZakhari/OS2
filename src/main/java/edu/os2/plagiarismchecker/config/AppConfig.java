@@ -9,17 +9,6 @@ import java.util.Properties;
 import edu.os2.plagiarismchecker.exception.InvalidConfigurationException;
 import edu.os2.plagiarismchecker.util.Constants;
 
-/**
- * Immutable, externalized configuration for the plagiarism checker.
- *
- * <p>OWNER: Andrew. All values come from {@code application.properties}; nothing is hardcoded in
- * the feature classes.</p>
- *
- * @param submissionDirectory root directory containing one subdirectory per team
- * @param similarityThreshold suspicious threshold in percent, inclusive (0..100)
- * @param threadCount         number of worker threads; 0 means available processors
- * @param stepDelayMillis      optional pause to make real-time GUI updates visible
- */
 public final class AppConfig {
 
     private final Path submissionDirectory;
@@ -45,7 +34,6 @@ public final class AppConfig {
         return similarityThreshold;
     }
 
-    /** Resolved count: if configured value is 0, uses the number of available processors. */
     public int threadCount() {
         return threadCount == 0 ? defaultThreadCount() : threadCount;
     }
@@ -58,12 +46,6 @@ public final class AppConfig {
         return Runtime.getRuntime().availableProcessors();
     }
 
-    /**
-     * Load {@code application.properties} from the classpath and validate every value.
-     *
-     * @throws InvalidConfigurationException if the resource is missing, unreadable or contains
-     *                                       an out-of-range value
-     */
     public static AppConfig load() throws InvalidConfigurationException {
         Properties properties = new Properties();
         try (InputStream in = AppConfig.class.getClassLoader()
@@ -80,7 +62,6 @@ public final class AppConfig {
         return parse(properties);
     }
 
-    /** Validate and convert already-loaded properties. Package-private for tests. */
     static AppConfig parse(Properties properties) throws InvalidConfigurationException {
         String directoryText = properties.getProperty("submissions.directory", "").trim();
         if (directoryText.isEmpty()) {

@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 
 import edu.os2.plagiarismchecker.model.SimilarityResult;
 
-/** OWNER: Andrew. */
 class SuspiciousPairRegistryTest {
 
     @Test

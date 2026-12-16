@@ -10,16 +10,8 @@ import edu.os2.plagiarismchecker.model.SubmissionPair;
 import edu.os2.plagiarismchecker.model.WorkerStatus;
 import edu.os2.plagiarismchecker.orchestration.ProgressListener;
 
-/**
- * Phase 2 worker: repeatedly takes the next pair from the shared {@link PairQueue}, compares it,
- * writes the protected matrix/suspicious list, and reports progress.
- *
- * <p>OWNER: Andrew. Runs off the EDT. Always counts down the latch in {@code finally} so the
- * orchestrator can never hang, even if a comparison or a GUI callback fails.</p>
- */
 public final class ComparisonWorker implements Runnable {
 
-    /** Functional view of Sama's PairComparator, so tests can supply a fake comparison. */
     @FunctionalInterface
     public interface PairComparison {
         SimilarityResult compare(SubmissionPair pair, double thresholdPercent);
@@ -64,7 +56,6 @@ public final class ComparisonWorker implements Runnable {
         this.stepDelayMillis = Math.max(0L, stepDelayMillis);
     }
 
-    /** Drain the queue, comparing every pair exactly once. */
     @Override
     public void run() {
         try {
@@ -83,8 +74,6 @@ public final class ComparisonWorker implements Runnable {
                 try {
                     SimilarityResult result = comparator.compare(pair, thresholdPercent);
 
-                    // Both cells are written: the matrix is symmetric and the GUI colors
-                    // whichever cell is rendered first.
                     matrix.set(pair.leftIndex(), pair.rightIndex(), result.similarityPercent());
                     matrix.set(pair.rightIndex(), pair.leftIndex(), result.similarityPercent());
                     registry.recordIfSuspicious(result);
@@ -110,12 +99,10 @@ public final class ComparisonWorker implements Runnable {
         }
     }
 
-    /** Human-readable activity, e.g. "Comparing Team 3 vs Team 7". */
     static String describe(SimilarityResult result, SubmissionPair pair) {
         return "Comparing " + pair.left().name() + " vs " + pair.right().name();
     }
 
-    /** Optional delay so real-time GUI updates are visible during a demo. */
     private void pauseBetweenPairs() {
         if (stepDelayMillis == 0L) {
             return;
@@ -127,12 +114,11 @@ public final class ComparisonWorker implements Runnable {
         }
     }
 
-    /** Never let a broken GUI callback kill a worker or prevent the latch countdown. */
     private void notifyStatus(String activity, long elapsedMillis) {
         try {
             listener.onWorkerStatusChanged(new WorkerStatus(workerId, activity, elapsedMillis));
         } catch (RuntimeException ignored) {
-            // GUI problems are reported separately if they are fatal; a status refresh is not.
+
         }
     }
 
@@ -140,7 +126,7 @@ public final class ComparisonWorker implements Runnable {
         try {
             listener.onError("comparison", cause);
         } catch (RuntimeException ignored) {
-            // Avoid masking the original failure with a secondary GUI failure.
+
         }
     }
 }

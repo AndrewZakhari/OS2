@@ -13,12 +13,6 @@ import javax.swing.table.DefaultTableModel;
 
 import edu.os2.plagiarismchecker.model.WorkerStatus;
 
-/**
- * Live worker activity table.
- * OWNER: Nouran (GUI share with Nada).
- *
- * Columns: Thread | Activity | Elapsed (ms).
- */
 public final class ThreadStatusPanel extends JPanel {
 
     private final DefaultTableModel tableModel;
@@ -53,12 +47,8 @@ public final class ThreadStatusPanel extends JPanel {
                 BorderLayout.CENTER);
     }
 
-    /**
-     * Replaces the table rows with the latest worker statuses.
-     */
     public void setStatuses(List<WorkerStatus> statuses) {
 
-        // Copy statuses before sorting.
         List<WorkerStatus> sortedStatuses = new ArrayList<>();
 
         if (statuses != null) {
@@ -69,20 +59,16 @@ public final class ThreadStatusPanel extends JPanel {
             }
         }
 
-        // Sort by worker ID.
         sortedStatuses.sort(
                 Comparator.comparingInt(
                         WorkerStatus::workerId));
 
-        // Clear previous rows.
         tableModel.setRowCount(0);
 
-        // Display the latest status of each thread.
         for (WorkerStatus status : sortedStatuses) {
 
             tableModel.addRow(new Object[] {
 
-                    // Worker IDs are already 1-based.
                     "Thread " + status.workerId(),
 
                     status.activity(),

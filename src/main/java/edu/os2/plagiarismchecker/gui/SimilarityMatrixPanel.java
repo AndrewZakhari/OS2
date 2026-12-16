@@ -81,7 +81,6 @@ public class SimilarityMatrixPanel extends JPanel {
             return;
         }
 
-        // Update both directions because the matrix is symmetric.
         matrix[row][col] = percent;
         matrix[col][row] = percent;
 

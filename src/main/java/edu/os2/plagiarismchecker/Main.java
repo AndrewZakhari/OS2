@@ -8,18 +8,10 @@ import edu.os2.plagiarismchecker.exception.InvalidConfigurationException;
 import edu.os2.plagiarismchecker.gui.GuiController;
 import edu.os2.plagiarismchecker.gui.MainFrame;
 
-/**
- * Application entry point.
- *
- * <p>OWNER: Andrew. Loads and validates {@link AppConfig}, then creates and shows Nada's
- * {@code MainFrame} with a {@code GuiController} on the AWT Event Dispatch Thread. The GUI is
- * co-owned: Nada owns the shell/controller/matrix/progress, Nouran owns InputPanel,
- * SuspiciousPairsPanel and ThreadStatusPanel.</p>
- */
 public final class Main {
 
     private Main() {
-        // utility class
+
     }
 
     public static void main(String[] args) {
@@ -40,7 +32,6 @@ public final class Main {
         });
     }
 
-    /** Run a task on the Swing Event Dispatch Thread. */
     static void runOnEdt(Runnable task) {
         SwingUtilities.invokeLater(task);
     }

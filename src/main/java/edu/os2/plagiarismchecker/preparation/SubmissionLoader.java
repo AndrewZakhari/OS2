@@ -14,14 +14,8 @@ import edu.os2.plagiarismchecker.exception.PlagiarismCheckerException;
 import edu.os2.plagiarismchecker.exception.SubmissionReadException;
 import edu.os2.plagiarismchecker.model.Submission;
 
-/** Discovers team submissions and combines their .java files. OWNER: Ameer. */
 public final class SubmissionLoader {
 
-    /**
-     * Load one submission per subdirectory, concatenating its .java files in sorted order.
-     *
-     * @throws PlagiarismCheckerException if the directory or a file is invalid/unreadable
-     */
     public List<Submission> load(Path rootDirectory) throws PlagiarismCheckerException {
         if (rootDirectory == null || !Files.exists(rootDirectory)
                 || !Files.isDirectory(rootDirectory) || !Files.isReadable(rootDirectory)) {
@@ -60,7 +54,6 @@ public final class SubmissionLoader {
         return List.copyOf(submissions);
     }
 
-    /** Collect the sorted .java files of one team. */
     private List<Path> collectJavaFiles(Path teamDirectory) throws SubmissionReadException {
         if (!Files.isReadable(teamDirectory)) {
             throw new SubmissionReadException("Team directory is not readable: " + teamDirectory);

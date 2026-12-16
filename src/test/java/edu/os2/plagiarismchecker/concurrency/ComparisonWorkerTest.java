@@ -14,7 +14,6 @@ import edu.os2.plagiarismchecker.model.SimilarityResult;
 import edu.os2.plagiarismchecker.model.SubmissionPair;
 import edu.os2.plagiarismchecker.orchestration.RecordingProgressListener;
 
-/** OWNER: Andrew. */
 class ComparisonWorkerTest {
 
     private static SubmissionPair pair() {

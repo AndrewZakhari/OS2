@@ -7,7 +7,6 @@ import edu.os2.plagiarismchecker.model.CheckReport;
 import edu.os2.plagiarismchecker.model.SimilarityResult;
 import edu.os2.plagiarismchecker.model.WorkerStatus;
 
-/** Thread-safe test double for the GUI callback. OWNER: Andrew. */
 public final class RecordingProgressListener implements ProgressListener {
 
     private final List<String> events = new CopyOnWriteArrayList<>();
