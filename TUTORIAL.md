@@ -268,7 +268,7 @@ All settings live in `src\main\resources\application.properties` (owned by Andre
 ```properties
 submissions.directory=src/test/resources/testdata/submissions
 similarity.threshold=70
-threads.count=0
+threads.count=
 gui.step-delay-millis=0
 ```
 
@@ -278,7 +278,9 @@ gui.step-delay-millis=0
   `C:/Users/<you>/Projects/OS2/src/test/resources/testdata/submissions`.
   Use forward slashes `/` or escaped backslashes `\\` inside properties/Java strings.
 - `similarity.threshold` — 0–100; pairs at or above this percentage are suspicious.
-- `threads.count` — `0` means "number of processors" (the default required by the PDF).
+- `threads.count` — must be between `1` and the number of processors. Leave blank to use all
+  available processors (the default required by the PDF). `0`, negative values and values above
+  the processor count are rejected.
 - `gui.step-delay-millis` — optional artificial pause so real-time GUI updates are visible.
 
 The bundled test directory has 10 submissions, including modified copies. See
@@ -286,7 +288,8 @@ The bundled test directory has 10 submissions, including modified copies. See
 
 For a real thread-scaling demo, use `src\test\resources\testdata\large\submissions`
 (156 submissions, 12,090 pairs). Run `benchmark.bat` to compare 1, 2, 4, 8 and 16 threads, or
-set that directory in the GUI and run once with **Worker Threads = 1** and once with **0/16**.
+set that directory in the GUI and run once with **Worker Threads = 1** and once with **16** (or the
+number of processors on your machine).
 The larger dataset is generated deterministically by `tools\generate_submissions.py`.
 
 ---

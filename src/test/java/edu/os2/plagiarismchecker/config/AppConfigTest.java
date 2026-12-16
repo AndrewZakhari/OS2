@@ -1,5 +1,6 @@
 package edu.os2.plagiarismchecker.config;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -36,10 +37,16 @@ class AppConfigTest {
     }
 
     @Test
-    void zeroThreadsResolvesToAvailableProcessors() throws InvalidConfigurationException {
+    void rejectsZeroAndNegativeThreadCounts() {
         Properties properties = validProperties();
         properties.setProperty("threads.count", "0");
-        assertEquals(AppConfig.defaultThreadCount(), AppConfig.parse(properties).threadCount());
+        assertThrows(InvalidConfigurationException.class, () -> AppConfig.parse(properties));
+
+        properties.setProperty("threads.count", "-1");
+        assertThrows(InvalidConfigurationException.class, () -> AppConfig.parse(properties));
+
+        properties.setProperty("threads.count", String.valueOf(AppConfig.defaultThreadCount()));
+        assertDoesNotThrow(() -> AppConfig.parse(properties));
     }
 
     @Test

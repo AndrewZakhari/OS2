@@ -20,6 +20,10 @@ public final class AppConfig {
                      double similarityThreshold,
                      int threadCount,
                      long stepDelayMillis) {
+        if (threadCount < 1 || threadCount > defaultThreadCount()) {
+            throw new IllegalArgumentException(
+                    "threadCount must be in [1," + defaultThreadCount() + "]: " + threadCount);
+        }
         this.submissionDirectory = submissionDirectory;
         this.similarityThreshold = similarityThreshold;
         this.threadCount = threadCount;
@@ -35,7 +39,7 @@ public final class AppConfig {
     }
 
     public int threadCount() {
-        return threadCount == 0 ? defaultThreadCount() : threadCount;
+        return threadCount;
     }
 
     public long stepDelayMillis() {
@@ -79,10 +83,10 @@ public final class AppConfig {
                     "similarity.threshold must be in [0,100]: " + threshold);
         }
 
-        int threads = readInt(properties, "threads.count", 0);
-        if (threads < 0 || threads > defaultThreadCount()) {
+        int threads = readInt(properties, "threads.count", defaultThreadCount());
+        if (threads < 1 || threads > defaultThreadCount()) {
             throw new InvalidConfigurationException(
-                    "threads.count must be in [0," + defaultThreadCount() + "]: " + threads);
+                    "threads.count must be in [1," + defaultThreadCount() + "]: " + threads);
         }
 
         long delay = readLong(properties, "gui.step-delay-millis", Constants.DEFAULT_STEP_DELAY_MILLIS);

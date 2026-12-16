@@ -50,7 +50,7 @@ java -cp "target\test-classes;target\classes" edu.os2.plagiarismchecker.benchmar
 ```
 
 In the GUI: choose this directory, set **Worker Threads** to `1`, run, note the time;
-then set it to `16` (or `0` = all cores) and run again. The progress bar, colored matrix
+then set it to `16` (or your processor count) and run again. The progress bar, colored matrix
 and thread-status table will fill much faster with more threads.
 
 Measured on this machine (16 cores), best of 2 runs:

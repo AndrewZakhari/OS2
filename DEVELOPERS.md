@@ -175,7 +175,7 @@ pairs; all shared state protected; GUI receives every progress event.
 **Do exactly this:**
 1. Keep `pom.xml` on Java 21 (`maven.compiler.release=21`), JUnit 5, SureFire, JaCoCo.
 2. `AppConfig.load()` — read `application.properties` from the classpath (and/or accept CLI
-   args), validate threshold in `[0,100]` and thread count in `[0, #cores]` (0 → available
+   args), validate threshold in `[0,100]` and thread count in `[1, #cores]` (blank → available
    processors), and throw `InvalidConfigurationException` for bad values. Getters are provided.
 3. `JavaKeywords.KEYWORDS` is already populated with Java reserved words + literals — keep it
    as the single source of truth for Ameer's identifier replacement. Implement the `isKeyword`
@@ -258,7 +258,8 @@ without you touching them.
 **Do exactly this:**
 1. **Do these early — Nada needs them:**
    - `InputPanel` — directory text field + **Browse** button (`JFileChooser` for directories),
-     threshold spinner (0–100, default from config), thread-count spinner (0 = available cores),
+     threshold spinner (0–100, default from config), thread-count spinner (1..available cores,
+     default = all cores),
      and a **Start** button wired via `setStartAction(Runnable)`. Implement exactly
      `getDirectory()`, `getThreshold()`, `getThreadCount()`, `setStartAction(...)`, `setRunning(...)`.
    - `SuspiciousPairsPanel` — `JTable` with columns `Team A | Team B | Similarity %`, rows sorted

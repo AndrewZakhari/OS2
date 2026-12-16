@@ -61,15 +61,10 @@ public final class InputPanel extends JPanel {
                 )
         );
 
-        int defaultThreads =
-                config.threadCount() == AppConfig.defaultThreadCount()
-                        ? 0
-                        : config.threadCount();
-
         threadSpinner = new JSpinner(
                 new SpinnerNumberModel(
-                        defaultThreads,
-                        0,
+                        config.threadCount(),
+                        1,
                         AppConfig.defaultThreadCount(),
                         1
                 )
@@ -191,8 +186,18 @@ public final class InputPanel extends JPanel {
 
     public int getThreadCount() {
 
-        return ((Number) threadSpinner.getValue())
+        int threads = ((Number) threadSpinner.getValue())
                 .intValue();
+
+        if (threads < 1 || threads > AppConfig.defaultThreadCount()) {
+            throw new IllegalArgumentException(
+                    "Worker threads must be between 1 and "
+                            + AppConfig.defaultThreadCount()
+                            + "."
+            );
+        }
+
+        return threads;
     }
 
     public void setStartAction(Runnable action) {

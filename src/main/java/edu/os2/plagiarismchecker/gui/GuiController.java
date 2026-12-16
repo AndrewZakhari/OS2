@@ -77,10 +77,11 @@ public class GuiController implements ProgressListener {
             return;
         }
 
-        if (threadCount < 0) {
+        int maxThreads = AppConfig.defaultThreadCount();
+        if (threadCount < 1 || threadCount > maxThreads) {
             JOptionPane.showMessageDialog(
                     frame,
-                    "Thread count cannot be negative.",
+                    "Worker threads must be between 1 and " + maxThreads + ".",
                     "Invalid Thread Count",
                     JOptionPane.WARNING_MESSAGE
             );

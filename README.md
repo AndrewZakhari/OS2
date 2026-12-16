@@ -32,7 +32,7 @@ Run `benchmark.bat` (Windows) or `benchmark.sh` (Linux/macOS) to time the same w
 **Andrew (implemented):** the foundation and the two-phase concurrency engine.
 
 - `AppConfig` reads `application.properties` from the classpath, validates the threshold
-  (`[0,100]`), thread count (`[0,#cores]`, where 0 resolves to `availableProcessors()`), the
+  (`[0,100]`), thread count (`[1,#cores]`, blank means `availableProcessors()`), the
   directory and the optional step delay. `JavaKeywords` provides the keyword set used by Phase 1.
 - `Main` validates the config and shows the Swing window on the EDT.
 - `PairGenerator` emits every unordered pair once — N×(N−1)/2 pairs.
