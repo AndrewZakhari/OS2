@@ -289,6 +289,11 @@ gui.step-delay-millis=0
 The bundled test directory has 10 submissions, including modified copies. See
 `src\test\resources\testdata\README.md` for which teams are copies of which.
 
+For a real thread-scaling demo, use `src\test\resources\testdata\large\submissions`
+(156 submissions, 12,090 pairs). Run `benchmark.bat` to compare 1, 2, 4, 8 and 16 threads, or
+set that directory in the GUI and run once with **Worker Threads = 1** and once with **0/16**.
+The larger dataset is generated deterministically by `tools\generate_submissions.py`.
+
 ---
 
 ## 9. Troubleshooting on Windows

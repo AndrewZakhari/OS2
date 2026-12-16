@@ -17,8 +17,15 @@ mvn exec:java    # launch the Swing GUI
 ```
 
 Configuration lives in `src/main/resources/application.properties` (directory, threshold, thread
-count, optional step delay). Test data lives in `src/test/resources/testdata/submissions/` (10+
-submissions, including modified copies).
+count, optional step delay). Two test datasets are provided:
+
+- `src/test/resources/testdata/submissions/` — 10 small submissions (45 pairs) for quick tests.
+- `src/test/resources/testdata/large/submissions/` — 156 submissions / 12,090 pairs with renamed,
+  commented and reordered copies, for seeing the thread-count difference. See
+  `src/test/resources/testdata/large/README.md`.
+
+Run `benchmark.bat` (Windows) or `benchmark.sh` (Linux/macOS) to time the same workload with
+1, 2, 4, 8 and 16 threads.
 
 ## What we actually did
 
