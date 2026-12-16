@@ -22,9 +22,9 @@ public final class WorkerStatusTracker {
         }
     }
 
-    public void update(int workerId, String activity, long elapsedMillis) {
+    public void update(int workerId, String activity, long elapsedMicros) {
         Objects.requireNonNull(activity, "activity");
-        statuses.put(workerId, new WorkerStatus(workerId, activity, Math.max(0L, elapsedMillis)));
+        statuses.put(workerId, new WorkerStatus(workerId, activity, Math.max(0L, elapsedMicros)));
     }
 
     public List<WorkerStatus> snapshot() {

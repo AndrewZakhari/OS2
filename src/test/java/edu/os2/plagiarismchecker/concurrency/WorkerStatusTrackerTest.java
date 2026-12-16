@@ -29,13 +29,13 @@ class WorkerStatusTrackerTest {
         assertEquals("Idle", snapshot.get(0).activity());
         assertEquals("Comparing Team 3 vs Team 7", snapshot.get(1).activity());
         assertEquals(2, snapshot.get(1).workerId());
-        assertEquals(12L, snapshot.get(1).elapsedMillis());
+        assertEquals(12L, snapshot.get(1).elapsedMicros());
     }
 
     @Test
     void clampsNegativeElapsedTime() {
         WorkerStatusTracker tracker = new WorkerStatusTracker(1);
         tracker.update(1, "Working", -10L);
-        assertEquals(0L, tracker.snapshot().get(0).elapsedMillis());
+        assertEquals(0L, tracker.snapshot().get(0).elapsedMicros());
     }
 }

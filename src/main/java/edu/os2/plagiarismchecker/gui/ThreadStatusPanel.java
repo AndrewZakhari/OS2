@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
@@ -73,7 +74,7 @@ public final class ThreadStatusPanel extends JPanel {
 
                     status.activity(),
 
-                    status.elapsedMillis()
+                    String.format(Locale.ROOT, "%.3f", status.elapsedMicros() / 1000.0)
             });
         }
     }

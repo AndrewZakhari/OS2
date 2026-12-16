@@ -78,9 +78,9 @@ public final class ComparisonWorker implements Runnable {
                     matrix.set(pair.rightIndex(), pair.leftIndex(), result.similarityPercent());
                     registry.recordIfSuspicious(result);
 
-                    long elapsedMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos);
-                    statusTracker.update(workerId, activity, elapsedMillis);
-                    notifyStatus(activity, elapsedMillis);
+                    long elapsedMicros = TimeUnit.NANOSECONDS.toMicros(System.nanoTime() - startedNanos);
+                    statusTracker.update(workerId, activity, elapsedMicros);
+                    notifyStatus(activity, elapsedMicros);
 
                     int compared = comparedCounter.incrementAndGet();
                     listener.onPairCompared(result, compared, totalPairs);
@@ -114,9 +114,9 @@ public final class ComparisonWorker implements Runnable {
         }
     }
 
-    private void notifyStatus(String activity, long elapsedMillis) {
+    private void notifyStatus(String activity, long elapsedMicros) {
         try {
-            listener.onWorkerStatusChanged(new WorkerStatus(workerId, activity, elapsedMillis));
+            listener.onWorkerStatusChanged(new WorkerStatus(workerId, activity, elapsedMicros));
         } catch (RuntimeException ignored) {
 
         }
